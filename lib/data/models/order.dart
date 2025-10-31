@@ -1,57 +1,80 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+class LineItem {
+  final String productId;
+  final String productName;
+  final int quantity;
+  final double unitPrice;
+
+  LineItem({
+    required this.productId,
+    required this.productName,
+    required this.quantity,
+    required this.unitPrice,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'productId': productId,
+      'productName': productName,
+      'quantity': quantity,
+      'unitPrice': unitPrice,
+    };
+  }
+
+  factory LineItem.fromMap(Map<String, dynamic> map) {
+    return LineItem(
+      productId: map['productId'] ?? '',
+      productName: map['productName'] ?? '',
+      quantity: map['quantity'] ?? 0,
+      unitPrice: (map['unitPrice'] ?? 0.0).toDouble(),
+    );
+  }
+}
+
 class Order {
   final String? id;
   final String clientId;
+  final String clientName;
   final DateTime orderDate;
-  final String status;
-  final String paymentStatus;
-  final String? paymentMethod;
-  final double subTotal;
-  final double vatAmount;
+  final List<LineItem> lineItems;
   final double totalAmount;
-  final String invoiceType;
+  final String status;
 
   Order({
     this.id,
     required this.clientId,
+    required this.clientName,
     required this.orderDate,
-    required this.status,
-    required this.paymentStatus,
-    this.paymentMethod,
-    required this.subTotal,
-    required this.vatAmount,
+    required this.lineItems,
     required this.totalAmount,
-    required this.invoiceType,
+    required this.status,
   });
-
-  factory Order.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
-    return Order(
-      id: doc.id,
-      clientId: data['clientId'] ?? '',
-      orderDate: (data['orderDate'] as Timestamp).toDate(),
-      status: data['status'] ?? '',
-      paymentStatus: data['paymentStatus'] ?? '',
-      paymentMethod: data['paymentMethod'] as String?,
-      subTotal: (data['subTotal'] as num?)?.toDouble() ?? 0.0,
-      vatAmount: (data['vatAmount'] as num?)?.toDouble() ?? 0.0,
-      totalAmount: (data['totalAmount'] as num?)?.toDouble() ?? 0.0,
-      invoiceType: data['invoiceType'] ?? '',
-    );
-  }
 
   Map<String, dynamic> toMap() {
     return {
       'clientId': clientId,
+      'clientName': clientName,
       'orderDate': Timestamp.fromDate(orderDate),
-      'status': status,
-      'paymentStatus': paymentStatus,
-      'paymentMethod': paymentMethod,
-      'subTotal': subTotal,
-      'vatAmount': vatAmount,
+      'lineItems': lineItems.map((item) => item.toMap()).toList(),
       'totalAmount': totalAmount,
-      'invoiceType': invoiceType,
+      'status': status,
     };
+  }
+
+  factory Order.fromFirestore(DocumentSnapshot doc) {
+    Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+    return Order(
+      id: doc.id,
+      clientId: data['clientId'] ?? '',
+      clientName: data['clientName'] ?? '',
+      orderDate: (data['orderDate'] as Timestamp).toDate(),
+      lineItems: (data['lineItems'] as List<dynamic>?)
+              ?.map((item) => LineItem.fromMap(item as Map<String, dynamic>))
+              .toList() ??
+          [],
+      totalAmount: (data['totalAmount'] ?? 0.0).toDouble(),
+      status: data['status'] ?? 'Unknown',
+    );
   }
 }

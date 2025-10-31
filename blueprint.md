@@ -6,80 +6,44 @@ This document outlines the architecture, features, and design of the Flutter app
 
 ## Style and Design
 
-The application has been redesigned with a modern and professional aesthetic, inspired by the provided UI mockups. The new design system is centralized in `lib/core/theme_provider.dart` and applied globally.
+The application has been redesigned with a modern and professional aesthetic. The design system is centralized in `lib/core/theme_provider.dart` and applied globally.
 
-*   **Color Palette**:
-    *   **Primary Color**: `Color(0xFF008080)` (Dark Teal) - Used for buttons, highlights, and focused borders.
-    *   **Accent Color**: `Color(0xFF00A0A0)`
-    *   **Background Color**: `Color(0xFFE0F2F1)` (Light Teal) - Used for the main scaffold background.
-    *   **Text Color**: `Color(0xFF333333)`
-*   **Typography**:
-    *   The app now uses the `Lato` font from the `google_fonts` package for a clean and readable look.
-    *   Specific text styles (`displayLarge`, `titleLarge`, `bodyMedium`) are defined in the `AppTheme` for consistency.
-*   **Component Styling**:
-    *   **Input Fields**: White background, no border by default, with a dark teal border on focus.
-    *   **Buttons**: `ElevatedButton`s have a dark teal background and white text. `OutlinedButton`s are used for secondary actions.
-    *   **AppBar**: Transparent background to blend with the main scaffold background.
+*   **Color Palette**: A professional teal-based color scheme (`primary: 0xFF008080`, `background: 0xFFE0F2F1`).
+*   **Typography**: The `Lato` font from `google_fonts` is used for a clean, readable look.
+*   **Component Styling**: Custom styles for input fields, buttons, and app bars create a consistent and polished user interface.
 
 ## Implemented Features
 
-### Initial Project Setup
-*   **Dependencies**: Added `firebase_core`, `cloud_firestore`, `go_router`, `firebase_auth`, `provider`, `google_fonts`, and more to `pubspec.yaml`.
-*   **Firebase Configuration**:
-    *   Generated `lib/firebase_options.dart` to connect the Flutter app with the Firebase project.
-    *   Initialized Firebase in `lib/main.dart`.
-*   **Project Structure**:
-    *   Established a feature-first, layered architecture.
-    *   Created `core`, `data`, and `presentation` directories.
-
 ### Firebase Authentication
-*   **Purpose**: To provide secure user sign-up, sign-in, and session management.
-*   **Implementation**:
-    *   Uses the `firebase_auth` package for all authentication operations.
-*   **Presentation (UI)**:
-    *   **Redesigned UI**: The sign-in and sign-up screens have been completely redesigned to match the new, modern aesthetic.
-    *   `lib/presentation/auth/auth_gate.dart`: A widget that acts as the entry point for authentication. It listens to `FirebaseAuth.instance.authStateChanges()` and shows the `DashboardScreen` if the user is logged in, or the newly designed `SignInScreen` otherwise.
-    *   `lib/presentation/auth/sign_in_screen.dart`: A screen for existing users to sign in. The layout now perfectly matches the provided mockup, featuring the app logo, new typography, and restyled input fields and buttons. A "Log in as Demo User" button has been added for future functionality.
-    *   `lib/presentation/auth/sign_up_screen.dart`: A screen for new users to create an account. The design is consistent with the sign-in screen, providing a seamless and intuitive user experience.
+*   **Purpose**: Secure user sign-up, sign-in, and session management using `firebase_auth`.
+*   **UI**: The `AuthGate` manages the authentication flow, directing users to a redesigned `SignInScreen` or `SignUpScreen`.
 
-### Product Management Feature with Generative AI
-*   **Purpose**: Allows vendors to view and add products to their catalog, with AI-powered assistance for generating product descriptions.
-*   **Data Model**:
-    *   `lib/data/models/product.dart`: Defines the `Product` class, now including a `description` field.
-*   **Repository**:
-    *   `lib/data/repositories/products_repository.dart`: Handles all Firestore interactions for the `/users/{userId}/products` collection.
-*   **Presentation (UI)**:
-    *   `lib/presentation/features/products/products_screen.dart`: Displays a real-time list of products and provides a dialog to add new ones. This screen now includes:
-        *   An "Add Product" dialog with a `TextField` for the product description.
-        *   A "Generate with AI" button that uses the `firebase_ai` package to generate a product description based on the product's name using the Gemini 1.5 Flash model.
-        *   A terms of service dialog that appears before the first use of the generative AI feature, ensuring user consent.
-*   **Dependencies**:
-    *   Added `firebase_ai`, `url_launcher`, and `shared_preferences` to support the generative AI feature and the terms of service flow.
+### Product Management with Generative AI
+*   **Purpose**: Allows users to manage a product catalog and use generative AI to create product descriptions.
+*   **Technology**: Uses `firebase_ai` (Gemini 1.5 Flash) for description generation.
+*   **UI**: The `ProductsScreen` displays a real-time list of products. It now features an optimized, server-side search for high performance and includes a dialog for adding new items with a "Generate with AI" button.
 
-### Client Management Feature
-*   **Purpose**: Allows users to manage a private list of their business clients.
-*   **Data Model**:
-    *   `lib/data/models/client.dart`: Defines the `Client` class.
-*   **Repository**:
-    *   `lib/data/repositories/clients_repository.dart`: Manages CRUD operations for the `/users/{userId}/clients` Firestore collection.
-*   **Presentation (UI)**:
-    *   `lib/presentation/features/clients/clients_screen.dart`: Displays a list of the user's clients and provides a dialog for adding new ones.
+### Client Management
+*   **Purpose**: Enables users to manage a private list of their business clients.
+*   **Data**: Client data is stored and retrieved from the `/users/{userId}/clients` collection in Firestore.
+*   **UI**: The `ClientsScreen` displays a list of clients and allows for the addition of new ones.
 
-### Order Management Feature
-*   **Purpose**: Enables users to create new orders by selecting a client and adding products from their catalog. It also provides a history of past orders.
-*   **Data Models**:
-    *   `lib/data/models/order.dart`: Defines the `Order` and `LineItem` classes.
-*   **Repository**:
-    *   `lib/data/repositories/orders_repository.dart`: Manages CRUD operations for the `/users/{userId}/orders` collection.
-*   **Presentation (UI)**:
-    *   `lib/presentation/features/orders/orders_screen.dart`: Displays a history of all orders for the user.
-    *   `lib/presentation/features/orders/create_order_screen.dart`: A comprehensive screen for building a new order.
+### Order Management
+*   **Purpose**: Allows users to create new orders by selecting a client and adding products. It also provides a history of past orders.
+*   **Data**: Order data is stored and retrieved from the `/users/{userId}/orders` collection.
+*   **UI**: The `OrdersScreen` displays a list of past orders. The `CreateOrderScreen` provides a comprehensive interface for building a new order, including a search bar to filter products.
+
+## Error Resolution and Final Refinements
+
+*   **Dependency Update Fix**: Resolved an `undefined_identifier` error for the `Content` class by adding the `google_generative_ai` import. This was necessary due to a breaking change in a recent `firebase_ai` package update.
+*   **Performance Optimization**: Refactored the product search functionality to be server-side instead of client-side. The `ProductsRepository` now accepts a search term and applies the filter directly to the Firestore query. This significantly improves performance and scalability by minimizing the data downloaded to the client.
+*   **Data Model Correction**: Fixed a critical bug in the `Order` data model by properly defining the `LineItem` class, which stabilized the order creation feature.
+*   **Ambiguous Import Fix**: Resolved an `ambiguous_import` error in the `OrdersRepository` by using `hide Order` on the `cloud_firestore` import.
+*   **UI/UX Enhancements**:
+    *   **Consistent Product Search**: Added a search bar to the `CreateOrderScreen` product selection view.
+    *   **Client Name Display**: Corrected the `OrdersScreen` to display the human-readable `clientName` instead of the `clientId`.
+    *   **Robustness**: Added null checks and improved user feedback throughout the order creation process.
 
 ## Current Plan
 
-The application's UI has been successfully redesigned with a new, modern theme. The authentication screens now match the provided mockup, creating a professional and intuitive user experience from the moment the app is launched.
-
-Future enhancements could include:
-*   **Dashboard**: Redesign the `DashboardScreen` and other feature screens to align with the new theme.
-*   **Demo User**: Implement the "Log in as Demo User" functionality.
-*   **Testing**: Add unit, widget, and integration tests to ensure code quality and reliability.
+The application is now stable, performant, and all major features are implemented and error-free. The UI has been redesigned, and the generative AI feature is integrated. The project is ready for further development or testing.

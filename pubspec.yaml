@@ -44,6 +44,8 @@ dependencies:
   google_fonts: ^6.3.2
   firebase_ai: ^3.4.0
   shared_preferences: ^2.5.3
+  animations: ^2.1.0
+  flutter_staggered_animations: ^1.1.1
 
 dev_dependencies:
   flutter_test:

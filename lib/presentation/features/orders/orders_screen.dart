@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../data/models/order.dart';
 import '../../../data/repositories/orders_repository.dart';
+import 'create_order_screen.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -61,7 +62,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Client: ${order.clientId.substring(0, 5)}... - ${DateFormat.yMd().format(order.orderDate)}',
+                      'Client: ${order.clientName} - ${DateFormat.yMd().format(order.orderDate)}',
                       style: GoogleFonts.roboto(),
                     ),
                     trailing: Text(
@@ -84,7 +85,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // TODO: Navigate to create order screen
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateOrderScreen()));
         },
         backgroundColor: Theme.of(context).primaryColor,
         elevation: 8.0,
@@ -95,7 +96,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Theme.of(context).primaryColor.withOpacity(0.5),
+                color: Theme.of(context).primaryColor.withAlpha(120),
                 spreadRadius: 3,
                 blurRadius: 10,
                 offset: const Offset(0, 3),

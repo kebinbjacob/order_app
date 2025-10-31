@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:b2b_order_manager/presentation/auth/sign_up_screen.dart';
-import 'package:b2b_order_manager/core/theme_provider.dart';
+import 'sign_up_screen.dart';
+import '../../core/theme_provider.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});

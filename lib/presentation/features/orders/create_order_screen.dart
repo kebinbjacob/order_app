@@ -21,6 +21,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   Client? _selectedClient;
   final List<LineItem> _lineItems = [];
   double _totalAmount = 0.0;
+  String _searchTerm = '';
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +32,36 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildClientSelector(),
             const SizedBox(height: 24),
-            _buildProductSelector(),
+            Text('Add Products to Order', style: Theme.of(context).textTheme.titleMedium),
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: TextField(
+                onChanged: (value) {
+                  setState(() {
+                    _searchTerm = value;
+                  });
+                },
+                decoration: const InputDecoration(
+                  labelText: 'Search Products',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+            Expanded(child: _buildProductSelector()),
             const SizedBox(height: 24),
-            _buildOrderSummary(),
-            const Spacer(),
+             _buildOrderSummary(),
+            const SizedBox(height: 24),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
               onPressed: _placeOrder,
               child: const Text('Place Order'),
             ),
@@ -52,12 +75,19 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
     return StreamBuilder<List<Client>>(
       stream: _clientsRepository.getClients(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Text('No clients found. Please add a client first.');
         }
         final clients = snapshot.data!;
         return DropdownButtonFormField<Client>(
-          hint: const Text('Select a Client'),
+          decoration: const InputDecoration(
+            labelText: 'Select a Client',
+            border: OutlineInputBorder(),
+          ),
+          value: _selectedClient,
           onChanged: (client) {
             setState(() {
               _selectedClient = client;
@@ -75,39 +105,59 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   }
 
   Widget _buildProductSelector() {
-    return Expanded(
-      child: StreamBuilder<List<Product>>(
-        stream: _productsRepository.getProducts(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final products = snapshot.data!;
-          return ListView.builder(
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              final product = products[index];
-              return ListTile(
+    return StreamBuilder<List<Product>>(
+      stream: _productsRepository.getProducts(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(child: Text('No products found. Please add products first.'));
+        }
+
+        final filteredProducts = snapshot.data!.where((product) {
+          return product.name.toLowerCase().contains(_searchTerm.toLowerCase());
+        }).toList();
+
+        if (filteredProducts.isEmpty) {
+          return const Center(child: Text('No matching products found.'));
+        }
+
+        return ListView.builder(
+          itemCount: filteredProducts.length,
+          itemBuilder: (context, index) {
+            final product = filteredProducts[index];
+            return Card(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              child: ListTile(
                 title: Text(product.name),
                 subtitle: Text('\$${product.price.toStringAsFixed(2)}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.add_shopping_cart),
                   onPressed: () => _addProductToOrder(product),
                 ),
-              );
-            },
-          );
-        },
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
   void _addProductToOrder(Product product) {
-    // For simplicity, we add one at a time. A more complex UI could have a quantity selector.
-    final existingItemIndex =
-        _lineItems.indexWhere((item) => item.productId == product.id);
+    if (product.id == null || product.id!.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error: This product has an invalid ID and cannot be added.')),
+        );
+      }
+      return;
+    }
 
     setState(() {
+      final existingItemIndex =
+          _lineItems.indexWhere((item) => item.productId == product.id);
+
       if (existingItemIndex != -1) {
         final existingItem = _lineItems[existingItemIndex];
         _lineItems[existingItemIndex] = LineItem(
@@ -118,7 +168,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         );
       } else {
         _lineItems.add(LineItem(
-          productId: product.id,
+          productId: product.id!,
           productName: product.name,
           quantity: 1,
           unitPrice: product.price.toDouble(),
@@ -131,40 +181,61 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   void _calculateTotal() {
     _totalAmount = _lineItems.fold(
         0.0, (sum, item) => sum + (item.quantity * item.unitPrice));
+    setState((){});
   }
 
   Widget _buildOrderSummary() {
+    if (_lineItems.isEmpty) {
+      return const Center(child: Text('Your order is empty.'));
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Order Summary',
-            style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        ..._lineItems.map((item) =>
-            Text('${item.productName} x${item.quantity} - \$${(item.quantity * item.unitPrice).toStringAsFixed(2)}')),
-        const SizedBox(height: 8),
-        Text('Total: \$${_totalAmount.toStringAsFixed(2)}',
-            style: Theme.of(context).textTheme.titleLarge),
+        Text('Order Summary', style: Theme.of(context).textTheme.headlineSmall),
+        const Divider(),
+        ..._lineItems.map((item) => ListTile(
+              title: Text(item.productName),
+              subtitle: Text('Quantity: ${item.quantity}'),
+              trailing: Text('\$${(item.quantity * item.unitPrice).toStringAsFixed(2)}'),
+            )),
+        const Divider(),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text('Total: \$${_totalAmount.toStringAsFixed(2)}',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        ),
       ],
     );
   }
 
   void _placeOrder() {
-    if (_selectedClient == null || _lineItems.isEmpty) {
-      if(mounted) {
+    final client = _selectedClient;
+    if (client == null || client.id == null || client.id!.isEmpty) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select a client and add items to the order.')),
+          const SnackBar(content: Text('Please select a valid client.')),
+        );
+      }
+      return;
+    }
+
+    if (_lineItems.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please add at least one item to the order.')),
         );
       }
       return;
     }
 
     final newOrder = Order(
-      clientId: _selectedClient!.id!,
-      clientName: _selectedClient!.name,
+      clientId: client.id!,
+      clientName: client.name,
       orderDate: DateTime.now(),
       lineItems: _lineItems,
       totalAmount: _totalAmount,
+      status: 'Pending',
     );
 
     _ordersRepository.addOrder(newOrder).then((_) {

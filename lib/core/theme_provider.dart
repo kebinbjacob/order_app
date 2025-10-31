@@ -19,12 +19,10 @@ class AppTheme {
         seedColor: primaryColor,
         primary: primaryColor,
         secondary: accentColor,
-        background: backgroundColor,
-        surface: surfaceColor,
+        surface: backgroundColor,
+        onSurface: textColor,
         onPrimary: Colors.white,
         onSecondary: Colors.white,
-        onBackground: textColor,
-        onSurface: textColor,
       ),
       textTheme: GoogleFonts.latoTextTheme().copyWith(
         displayLarge: GoogleFonts.lato(

@@ -22,13 +22,13 @@ class DashboardScreen extends StatelessWidget {
         'title': 'Manage Products',
         'icon': Icons.inventory_2_outlined,
         'color': Colors.purple.shade300,
-        'onTap': () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ProductsScreen())),
+        'screen': const ProductsScreen(),
       },
       {
         'title': 'Manage Orders',
         'icon': Icons.receipt_long_outlined,
         'color': Colors.orange.shade300,
-        'onTap': () => Navigator.push(context, MaterialPageRoute(builder: (context) => const OrdersScreen())),
+        'screen': const OrdersScreen(),
       },
       // Add more menu items here
     ];
@@ -43,75 +43,67 @@ class DashboardScreen extends StatelessWidget {
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Theme.of(context).primaryColor, Theme.of(context).primaryColor.withOpacity(0.7)],
+              colors: [Theme.of(context).primaryColor, Theme.of(context).primaryColor.withAlpha(180)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
           ),
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/background_texture.png'),
-            fit: BoxFit.cover,
+      body: AnimationLimiter(
+        child: GridView.builder(
+          padding: const EdgeInsets.all(16.0),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: crossAxisSpacing,
+            mainAxisSpacing: mainAxisSpacing,
+            childAspectRatio: itemWidth / itemHeight,
           ),
-        ),
-        child: AnimationLimiter(
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16.0),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: crossAxisSpacing,
-              mainAxisSpacing: mainAxisSpacing,
-              childAspectRatio: itemWidth / itemHeight,
-            ),
-            itemCount: menuItems.length,
-            itemBuilder: (context, index) {
-              final item = menuItems[index];
-              return AnimationConfiguration.staggeredGrid(
-                position: index,
-                duration: const Duration(milliseconds: 375),
-                columnCount: crossAxisCount,
-                child: ScaleAnimation(
-                  child: FadeInAnimation(
-                    child: _buildDashboardCard(
-                      context,
-                      title: item['title']!,
-                      icon: item['icon']!,
-                      color: item['color']!,
-                      onTap: item['onTap']!,
-                    ),
+          itemCount: menuItems.length,
+          itemBuilder: (context, index) {
+            final item = menuItems[index];
+            return AnimationConfiguration.staggeredGrid(
+              position: index,
+              duration: const Duration(milliseconds: 375),
+              columnCount: crossAxisCount,
+              child: ScaleAnimation(
+                child: FadeInAnimation(
+                  child: _buildDashboardCard(
+                    context,
+                    title: item['title']!,
+                    icon: item['icon']!,
+                    color: item['color']!,
+                    screen: item['screen']!,
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildDashboardCard(BuildContext context, {required String title, required IconData icon, required Color color, required VoidCallback onTap}) {
+  Widget _buildDashboardCard(BuildContext context, {required String title, required IconData icon, required Color color, required Widget screen}) {
     return OpenContainer(
       transitionDuration: const Duration(milliseconds: 500),
-      openBuilder: (context, _) => ProductsScreen(), // This should be dynamic based on the item
+      openBuilder: (context, _) => screen,
       closedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       closedElevation: 8.0,
       closedBuilder: (context, openContainer) {
         return InkWell(
-          onTap: onTap, // We still need this for the navigation logic
+          onTap: openContainer,
           child: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color, color.withOpacity(0.7)],
+                colors: [color, color.withAlpha(180)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.5),
+                  color: color.withAlpha(120),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
