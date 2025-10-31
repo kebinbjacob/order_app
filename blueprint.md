@@ -4,6 +4,10 @@
 
 This document outlines the architecture, features, and design of the Flutter application, which serves as a mobile client for the B2B Order Management System. It serves as a single source of truth for the project's structure and implementation details.
 
+## Version Control
+
+*   **Git Repository**: The project is version controlled with Git and hosted on GitHub at [https://github.com/kebinbjacob/order_app](https://github.com/kebinbjacob/order_app).
+
 ## Style and Design
 
 The application has been redesigned with a modern and professional aesthetic. The design system is centralized in `lib/core/theme_provider.dart` and applied globally.
@@ -35,7 +39,7 @@ The application has been redesigned with a modern and professional aesthetic. Th
 
 ## Error Resolution and Final Refinements
 
-*   **Dependency Update Fix**: Resolved an `undefined_identifier` error for the `Content` class by adding the `google_generative_ai` import. This was necessary due to a breaking change in a recent `firebase_ai` package update.
+*   **Dependency Update Fix**: Resolved an `undefined_identifier` error for the `Content` and `FirebaseVertexAI` classes by adding the `google_generative_ai` import and renaming to `FirebaseGenerativeAI`. This was necessary due to a breaking change in a recent `firebase_ai` package update.
 *   **Performance Optimization**: Refactored the product search functionality to be server-side instead of client-side. The `ProductsRepository` now accepts a search term and applies the filter directly to the Firestore query. This significantly improves performance and scalability by minimizing the data downloaded to the client.
 *   **Data Model Correction**: Fixed a critical bug in the `Order` data model by properly defining the `LineItem` class, which stabilized the order creation feature.
 *   **Ambiguous Import Fix**: Resolved an `ambiguous_import` error in the `OrdersRepository` by using `hide Order` on the `cloud_firestore` import.
